@@ -1,0 +1,332 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.greetingText is string && data.greetingText.size() >= 1 && data.greetingText.size() <= 100 &&
+             data.xpPoints is int && data.xpPoints >= 0 && data.xpPoints <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+             data.unlockedBadges is list && data.unlockedBadges.size() <= 30 &&
+             (data.unlockedBadges.size() == 0 || data.unlockedBadges[0] is string) &&
+             data.dailyReminderEnabled is bool &&
+             data.dailyReminderHour is int && data.dailyReminderHour >= 0 && data.dailyReminderHour <= 23 &&
+             data.dailyReminderMinute is int && data.dailyReminderMinute >= 0 && data.dailyReminderMinute <= 59 &&
+             data.darkModeEnabled is bool &&
+             data.offlineModeEnabled is bool &&
+             (!('connectedLink' in data) || (data.connectedLink is string && data.connectedLink.size() <= 500 && (data.connectedLink == '' || data.connectedLink.matches('^https?://.*')))) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourse(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 20 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.lecturer is string && data.lecturer.size() <= 80 &&
+             data.room is string && data.room.size() >= 1 && data.room.size() <= 60 &&
+             data.building is string && data.building.size() <= 60 &&
+             data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 7 &&
+             data.startTimeMinutes is int && data.startTimeMinutes >= 0 && data.startTimeMinutes <= 1439 &&
+             data.endTimeMinutes is int && data.endTimeMinutes >= 0 && data.endTimeMinutes <= 1439 &&
+             (!('latitude' in data) || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude is number) &&
+             data.colorHex is string && data.colorHex.size() >= 4 && data.colorHex.size() <= 12 &&
+             data.credits is int && data.credits >= 1 && data.credits <= 10 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAcademicTask(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.courseId is string && data.courseId.size() <= 128 &&
+             data.courseName is string && data.courseName.size() <= 100 &&
+             data.taskType in ['TUGAS', 'UJIAN', 'KUIS', 'PROYEK', 'BELAJAR'] &&
+             data.dueAtMillis is int && data.dueAtMillis > 0 &&
+             data.reminderOffsetHours is int && data.reminderOffsetHours >= 3 && data.reminderOffsetHours <= 72 &&
+             data.loudAlarmEnabled is bool &&
+             data.completed is bool &&
+             (!('completedAtMillis' in data) || data.completedAtMillis is int) &&
+             data.submissionLink is string && data.submissionLink.size() <= 500 &&
+             data.syncedToCalendar is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLectureNote(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.courseName is string && data.courseName.size() <= 100 &&
+             data.content is string && data.content.size() <= 10000 &&
+             data.offlineCached is bool &&
+             data.materialUrl is string && data.materialUrl.size() <= 500 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.courseId is string && data.courseId.size() <= 128 &&
+             data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 100 &&
+             data.qrPayload is string && data.qrPayload.size() >= 1 && data.qrPayload.size() <= 300 &&
+             data.roomLabel is string && data.roomLabel.size() <= 80 &&
+             data.locationVerified is bool &&
+             data.distanceMeters is int && data.distanceMeters >= 0 && data.distanceMeters <= 1000000 &&
+             data.scannedAtMillis is int && data.scannedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudyLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 100 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 150 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 720 &&
+             data.focusScore is int && data.focusScore >= 1 && data.focusScore <= 5 &&
+             data.dateKey is string && data.dateKey.size() == 10 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.category in ['AKADEMIK', 'UJIAN', 'BELAJAR_PRIBADI'] &&
+             data.startMillis is int && data.startMillis > 0 &&
+             data.endMillis is int && data.endMillis >= data.startMillis &&
+             data.location is string && data.location.size() <= 100 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.syncedProvider in ['NONE', 'DEVICE', 'GOOGLE', 'OUTLOOK'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedLink(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.url is string && data.url.size() >= 10 && data.url.size() <= 500 &&
+             data.url.matches('^https?://.*') &&
+             data.category in ['TUGAS', 'LMS', 'KELAS_ONLINE', 'MATERI', 'PORTAL'] &&
+             data.courseName is string && data.courseName.size() <= 100 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidForumPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.visibility == 'PUBLIC' &&
+             data.courseTag is string && data.courseTag.size() >= 1 && data.courseTag.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+             data.upvotes is int && data.upvotes >= 0 && data.upvotes <= 1000000 &&
+             data.replyCount is int && data.replyCount >= 0 && data.replyCount <= 1000000 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidForumReply(data, postId) {
+      return data.postId is string && data.postId == postId &&
+             data.authorId is string && data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'greetingText', 'xpPoints', 'streakDays', 'unlockedBadges', 'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute', 'darkModeEnabled', 'offlineModeEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'greetingText', 'xpPoints', 'streakDays', 'unlockedBadges', 'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute', 'darkModeEnabled', 'offlineModeEnabled', 'connectedLink', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt <= request.time &&
+                       isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'greetingText', 'xpPoints', 'streakDays', 'unlockedBadges', 'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute', 'darkModeEnabled', 'offlineModeEnabled', 'connectedLink', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /courses/{courseId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(courseId);
+        allow create: if isOwner(userId) && isValidId(courseId) &&
+                         incoming().keys().hasAll(['userId', 'code', 'name', 'lecturer', 'room', 'building', 'dayOfWeek', 'startTimeMinutes', 'endTimeMinutes', 'colorHex', 'credits', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'code', 'name', 'lecturer', 'room', 'building', 'dayOfWeek', 'startTimeMinutes', 'endTimeMinutes', 'latitude', 'longitude', 'colorHex', 'credits', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidCourse(incoming());
+        allow update: if isOwner(userId) && isValidId(courseId) &&
+                         isValidCourse(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'lecturer', 'room', 'building', 'dayOfWeek', 'startTimeMinutes', 'endTimeMinutes', 'latitude', 'longitude', 'colorHex', 'credits', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(courseId);
+      }
+
+      match /tasks/{taskId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow create: if isOwner(userId) && isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'courseId', 'courseName', 'taskType', 'dueAtMillis', 'reminderOffsetHours', 'loudAlarmEnabled', 'completed', 'submissionLink', 'syncedToCalendar', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'courseId', 'courseName', 'taskType', 'dueAtMillis', 'reminderOffsetHours', 'loudAlarmEnabled', 'completed', 'completedAtMillis', 'submissionLink', 'syncedToCalendar', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidAcademicTask(incoming());
+        allow update: if isOwner(userId) && isValidId(taskId) &&
+                         isValidAcademicTask(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'courseId', 'courseName', 'taskType', 'dueAtMillis', 'reminderOffsetHours', 'loudAlarmEnabled', 'completed', 'completedAtMillis', 'submissionLink', 'syncedToCalendar', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /notes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow create: if isOwner(userId) && isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'courseName', 'content', 'offlineCached', 'materialUrl', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'courseName', 'content', 'offlineCached', 'materialUrl', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidLectureNote(incoming());
+        allow update: if isOwner(userId) && isValidId(noteId) &&
+                         isValidLectureNote(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'courseName', 'content', 'offlineCached', 'materialUrl', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().keys().hasAll(['userId', 'courseId', 'courseName', 'qrPayload', 'roomLabel', 'locationVerified', 'distanceMeters', 'scannedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseId', 'courseName', 'qrPayload', 'roomLabel', 'locationVerified', 'distanceMeters', 'scannedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidAttendanceRecord(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /study_logs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'courseName', 'topic', 'durationMinutes', 'focusScore', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseName', 'topic', 'durationMinutes', 'focusScore', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidStudyLog(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /calendar_events/{eventId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow create: if isOwner(userId) && isValidId(eventId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'startMillis', 'endMillis', 'location', 'notes', 'syncedProvider', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'startMillis', 'endMillis', 'location', 'notes', 'syncedProvider', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidCalendarEvent(incoming());
+        allow update: if isOwner(userId) && isValidId(eventId) &&
+                         isValidCalendarEvent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'startMillis', 'endMillis', 'location', 'notes', 'syncedProvider', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /links/{linkId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(linkId);
+        allow create: if isOwner(userId) && isValidId(linkId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'url', 'category', 'courseName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'url', 'category', 'courseName', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidSavedLink(incoming());
+        allow update: if isOwner(userId) && isValidId(linkId) &&
+                         isValidSavedLink(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'category', 'courseName', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(linkId);
+      }
+    }
+
+    match /forum_posts/{postId} {
+      allow list: if isSignedIn() && existing().visibility == 'PUBLIC';
+      allow get: if isSignedIn() && isValidId(postId) && existing().visibility == 'PUBLIC';
+      allow create: if isSignedIn() && isValidId(postId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().upvotes == 0 &&
+                       incoming().replyCount == 0 &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'visibility', 'courseTag', 'title', 'body', 'upvotes', 'replyCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'visibility', 'courseTag', 'title', 'body', 'upvotes', 'replyCount', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt <= request.time &&
+                       isValidForumPost(incoming());
+      allow update: if isSignedIn() && isValidId(postId) &&
+                       isValidForumPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt && (
+                         (existing().authorId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'courseTag', 'updatedAt'])) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'updatedAt']) &&
+                          incoming().upvotes == existing().upvotes + 1) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt']) &&
+                          incoming().replyCount == existing().replyCount + 1)
+                       );
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow list: if isSignedIn() && existing().postId == postId;
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(replyId) && existing().postId == postId;
+        allow create: if isSignedIn() && isValidId(postId) && isValidId(replyId) &&
+                         incoming().authorId == request.auth.uid &&
+                         incoming().postId == postId &&
+                         incoming().keys().hasAll(['postId', 'authorId', 'authorName', 'body', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['postId', 'authorId', 'authorName', 'body', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt <= request.time &&
+                         isValidForumReply(incoming(), postId) &&
+                         exists(/databases/$(database)/documents/forum_posts/$(postId));
+        allow update: if isSignedIn() && isValidId(postId) && isValidId(replyId) &&
+                         existing().authorId == request.auth.uid &&
+                         incoming().authorId == existing().authorId &&
+                         incoming().postId == existing().postId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidForumReply(incoming(), postId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['body', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(replyId) && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}

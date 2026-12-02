@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">StudyPlan</string>
+    <string name="auth_title">StudyPlan</string>
+    <string name="auth_subtitle">Cukup pilih akun Google yang sudah ada di HP Anda — tanpa perlu membuat password atau mengisi formulir pendaftaran.</string>
+    <string name="auth_google_signin">Pilih Akun Google (1-Ketuk)</string>
+    <string name="auth_sync_note">Masuk sekali saja, akun Anda tetap tersambung selamanya dan tersinkron otomatis ke semua perangkat.</string>
+    <string name="nav_dashboard">Beranda</string>
+    <string name="nav_schedule">Jadwal</string>
+    <string name="nav_tasks">Tugas</string>
+    <string name="nav_notes">Catatan</string>
+    <string name="nav_community">Forum</string>
+    <string name="default_greeting">Hallo, Mahasiswa Hebat! Siap belajar hari ini?</string>
+    <string name="edit_greeting_title">Edit Sapaan Depan</string>
+    <string name="edit_greeting_hint">Tulis sapaan \"Hallo...\" Anda sendiri</string>
+    <string name="save">Simpan</string>
+    <string name="cancel">Batal</string>
+    <string name="close">Tutup</string>
+    <string name="delete">Hapus</string>
+    <string name="open_link">Buka Link Tugas</string>
+    <string name="sync_calendar">Sambungkan ke Kalender HP</string>
+    <string name="test_loud_alarm">Uji Alarm Keras</string>
+    <string name="alarm_dismiss">Matikan Alarm</string>
+    <string name="alarm_snooze">Tunda 10 Menit</string>
+    <string name="offline_mode_on">Mode Offline Aktif — Materi tersimpan siap diakses tanpa internet</string>
+    <string name="cloud_synced">Tersinkron ke Cloud</string>
+    <string name="location_permission_needed">Izin lokasi membantu memverifikasi jarak Anda dengan ruang kelas secara real-time.</string>
+    <string name="notification_permission_needed">Izin notifikasi diperlukan agar pengingat tugas H-3 hari hingga H-3 jam serta ujian tidak terlewat.</string>
+    <string name="calendar_permission_needed">Izin kalender diperlukan untuk menyambungkan jadwal kuliah langsung ke kalender handphone / Google / Outlook.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "StudyPlan",
+  "description": "Aplikasi perencana studi pintar dengan impor jadwal kuliah otomatis dari soft file, kalender terintegrasi, alarm tugas keras, catatan cloud, mode offline, analitik belajar, gamifikasi, dan forum komunitas mahasiswa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

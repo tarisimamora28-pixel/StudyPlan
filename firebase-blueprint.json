@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, editable front-screen greeting, gamification stats, and reminder preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "greetingText": { "type": "string" },
+        "xpPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "unlockedBadges": { "type": "array" },
+        "dailyReminderEnabled": { "type": "boolean" },
+        "dailyReminderHour": { "type": "integer" },
+        "dailyReminderMinute": { "type": "integer" },
+        "darkModeEnabled": { "type": "boolean" },
+        "offlineModeEnabled": { "type": "boolean" },
+        "connectedLink": { "type": "string", "description": "Single permanent campus/study URL saved once and synced across sessions." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "greetingText", "xpPoints", "streakDays", "unlockedBadges", "dailyReminderEnabled", "dailyReminderHour", "dailyReminderMinute", "darkModeEnabled", "offlineModeEnabled", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "College course schedule with real-time classroom location coordinates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "lecturer": { "type": "string" },
+        "room": { "type": "string" },
+        "building": { "type": "string" },
+        "dayOfWeek": { "type": "integer" },
+        "startTimeMinutes": { "type": "integer" },
+        "endTimeMinutes": { "type": "integer" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "colorHex": { "type": "string" },
+        "credits": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "name", "lecturer", "room", "building", "dayOfWeek", "startTimeMinutes", "endTimeMinutes", "colorHex", "credits", "createdAt", "updatedAt"]
+    },
+    "AcademicTask": {
+      "title": "AcademicTask",
+      "description": "Weekly assignment, exam, or study task with H-3 days to H-3 hours deadline alarm and submission link.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseName": { "type": "string" },
+        "taskType": { "type": "string", "enum": ["TUGAS", "UJIAN", "KUIS", "PROYEK", "BELAJAR"] },
+        "dueAtMillis": { "type": "integer" },
+        "reminderOffsetHours": { "type": "integer" },
+        "loudAlarmEnabled": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "completedAtMillis": { "type": "integer" },
+        "submissionLink": { "type": "string" },
+        "syncedToCalendar": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "courseId", "courseName", "taskType", "dueAtMillis", "reminderOffsetHours", "loudAlarmEnabled", "completed", "submissionLink", "syncedToCalendar", "createdAt", "updatedAt"]
+    },
+    "LectureNote": {
+      "title": "LectureNote",
+      "description": "Cloud-synced lecture note with offline availability flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "courseName": { "type": "string" },
+        "content": { "type": "string" },
+        "offlineCached": { "type": "boolean" },
+        "materialUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "courseName", "content", "offlineCached", "materialUrl", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Automatic QR attendance log with campus location verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseName": { "type": "string" },
+        "qrPayload": { "type": "string" },
+        "roomLabel": { "type": "string" },
+        "locationVerified": { "type": "boolean" },
+        "distanceMeters": { "type": "integer" },
+        "scannedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseName", "qrPayload", "roomLabel", "locationVerified", "distanceMeters", "scannedAtMillis", "createdAt", "updatedAt"]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily study progress activity log for analytics and streak tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseName": { "type": "string" },
+        "topic": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "focusScore": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseName", "topic", "durationMinutes", "focusScore", "dateKey", "createdAt", "updatedAt"]
+    },
+    "CalendarEventItem": {
+      "title": "CalendarEventItem",
+      "description": "Academic calendar event or personal study schedule synced with Google/Outlook/Device calendar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["AKADEMIK", "UJIAN", "BELAJAR_PRIBADI"] },
+        "startMillis": { "type": "integer" },
+        "endMillis": { "type": "integer" },
+        "location": { "type": "string" },
+        "notes": { "type": "string" },
+        "syncedProvider": { "type": "string", "enum": ["NONE", "DEVICE", "GOOGLE", "OUTLOOK"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "startMillis", "endMillis", "location", "notes", "syncedProvider", "createdAt", "updatedAt"]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "Community discussion post for sharing knowledge among students.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "courseTag": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "upvotes": { "type": "integer" },
+        "replyCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "visibility", "courseTag", "title", "body", "upvotes", "replyCount", "createdAt", "updatedAt"]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "Reply to a community forum post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "body", "createdAt", "updatedAt"]
+    },
+    "SavedLink": {
+      "title": "SavedLink",
+      "description": "User-saved campus portal, LMS, online assignment, or meeting link openable inside the app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "category": { "type": "string", "enum": ["TUGAS", "LMS", "KELAS_ONLINE", "MATERI", "PORTAL"] },
+        "courseName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "category", "courseName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/links/{linkId}": {
+      "schema": { "$ref": "#/entities/SavedLink" },
+      "description": "User's saved campus and assignment links."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, editable Hallo greeting, XP, badges, and preferences."
+    },
+    "/users/{userId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "User's weekly courses and live classroom coordinates."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AcademicTask" },
+      "description": "User's tasks and exams with H-3d to H-3h deadlines and online links."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/LectureNote" },
+      "description": "Cloud-synced lecture notes with offline material pin support."
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "QR attendance scan records."
+    },
+    "/users/{userId}/study_logs/{logId}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Daily study progress history."
+    },
+    "/users/{userId}/calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEventItem" },
+      "description": "Academic and personal study calendar events."
+    },
+    "/forum_posts/{postId}": {
+      "schema": { "$ref": "#/entities/ForumPost" },
+      "description": "Public student community forum posts."
+    },
+    "/forum_posts/{postId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ForumReply" },
+      "description": "Replies under a community forum post."
+    }
+  }
+}

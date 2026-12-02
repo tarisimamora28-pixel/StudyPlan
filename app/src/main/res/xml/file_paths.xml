@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_ics" path="calendar/" />
+    <files-path name="offline_materials" path="offline/" />
+</paths>
